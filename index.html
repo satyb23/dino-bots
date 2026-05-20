@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no"/>
+<title>DINO-BOTS</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#FFD700;--cyan:#00E5FF;--green:#00E676;--red:#FF1744;
+  --orange:#FF6D00;--purple:#E040FB;--white:#F0F0F0;
+  --dark:#0a0a14;--panel:#12121e;--border:#2a2a4a;
+}
+html,body{height:100%;overflow:hidden;background:var(--dark)}
+body{font-family:'Press Start 2P',cursive;user-select:none;-webkit-tap-highlight-color:transparent}
+
+.screen{display:none;position:fixed;inset:0;flex-direction:column;overflow:hidden}
+.screen.on{display:flex}
+
+/* ── FX ─────────────────────── */
+#flash{position:fixed;inset:0;pointer-events:none;z-index:999;opacity:0}
+#flash.g{background:rgba(0,230,118,.3)}
+#flash.r{background:rgba(255,23,68,.32)}
+#flash.y{background:rgba(255,215,0,.25)}
+#flash.go{animation:fgo .4s ease}
+@keyframes fgo{0%{opacity:1}100%{opacity:0}}
+body.shake{animation:bsh .4s ease}
+@keyframes bsh{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}60%{transform:translateX(12px)}}
+.particle{position:fixed;pointer-events:none;z-index:998;font-size:1.1rem;animation:pfx linear forwards}
+@keyframes pfx{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-180px) scale(.1);opacity:0}}
+
+/* ── TITLE ──────────────────── */
+#s-title{
+  background:radial-gradient(ellipse at 50% 40%,#1a1a3e 0%,#050510 100%);
+  align-items:center;justify-content:center;gap:0;
+}
+.title-stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tstar{position:absolute;background:#fff;border-radius:50%;animation:twk 2s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:.15}50%{opacity:.9}}
+.title-logo{
+  font-size:clamp(1.4rem,7vw,2.5rem);color:var(--gold);text-align:center;
+  text-shadow:4px 4px 0 #7a5800,0 0 30px #ffd70088;
+  line-height:1.6;letter-spacing:4px;
+  animation:logo-bob 3s ease-in-out infinite;
+}
+@keyframes logo-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.title-sub{color:var(--cyan);font-size:clamp(.35rem,2vw,.6rem);letter-spacing:3px;margin-top:6px;text-align:center}
+.title-chars{display:flex;gap:30px;font-size:clamp(3rem,12vw,5rem);margin:20px 0}
+.title-chars span:first-child{animation:tc1 2s ease-in-out infinite;filter:drop-shadow(0 0 12px var(--green))}
+.title-chars span:last-child {animation:tc2 2s ease-in-out infinite;filter:drop-shadow(0 0 12px var(--cyan))}
+@keyframes tc1{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-10px)}}
+@keyframes tc2{0%,100%{transform:rotate(8deg) translateY(-5px)}50%{transform:rotate(-8deg) translateY(5px)}}
+.title-prompt{
+  color:var(--white);font-size:clamp(.35rem,2vw,.55rem);letter-spacing:2px;
+  animation:blink 1.2s step-end infinite;margin-top:10px;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.title-keys{
+  color:rgba(255,255,255,.4);font-size:clamp(.28rem,1.5vw,.4rem);margin-top:8px;letter-spacing:1px;text-align:center;
+}
+
+/* ── STORY / DIALOG ─────────── */
+#s-story{justify-content:flex-end}
+.story-bg{position:absolute;inset:0;transition:background .5s}
+.story-portraits{
+  position:absolute;bottom:100px;left:0;right:0;
+  display:flex;justify-content:space-between;align-items:flex-end;
+  padding:0 5%;pointer-events:none;
+}
+.portrait{display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transform:translateY(20px);transition:opacity .3s,transform .3s}
+.portrait.show{opacity:1;transform:translateY(0)}
+.portrait.dim{opacity:.35;filter:brightness(.5)}
+.portrait-emoji{font-size:clamp(3rem,12vw,5rem);filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+.portrait-name{color:var(--white);font-size:clamp(.28rem,1.4vw,.4rem);text-shadow:1px 1px 0 rgba(0,0,0,.8);text-align:center}
+.portrait.evil .portrait-emoji{filter:drop-shadow(0 0 20px #ff0000) drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+.portrait.evil .portrait-name{color:#FF6B6B}
+.dialog-box{
+  position:relative;z-index:10;
+  background:rgba(8,8,20,.92);
+  border-top:3px solid var(--border);
+  border-bottom:3px solid var(--border);
+  padding:14px 20px 18px;
+  min-height:90px;
+  display:flex;flex-direction:column;gap:8px;
+  flex-shrink:0;
+}
+.dialog-speaker{color:var(--gold);font-size:clamp(.32rem,1.6vw,.46rem);letter-spacing:2px}
+.dialog-speaker.evil{color:#FF6B6B}
+.dialog-text{color:var(--white);font-size:clamp(.38rem,2vw,.55rem);line-height:2;min-height:44px}
+.dialog-prompt{
+  align-self:flex-end;color:rgba(255,255,255,.55);
+  font-size:clamp(.28rem,1.4vw,.4rem);
+  animation:blink 1s step-end infinite;
+}
+
+/* ── BATTLE ─────────────────── */
+#s-battle{background:var(--dark)}
+
+.enemy-zone{
+  flex:1;display:flex;align-items:stretch;
+  border-bottom:3px solid var(--border);
+  overflow:hidden;min-height:0;
+}
+.enemy-info{
+  width:50%;padding:12px 14px;
+  display:flex;flex-direction:column;gap:8px;justify-content:center;
+  border-right:2px solid var(--border);
+  background:rgba(0,0,0,.3);
+}
+.enemy-name{color:var(--white);font-size:clamp(.38rem,2vw,.6rem);letter-spacing:1px}
+.hp-wrap{display:flex;flex-direction:column;gap:4px}
+.hp-label{color:rgba(255,255,255,.5);font-size:clamp(.25rem,1.3vw,.38rem)}
+.hp-track{height:12px;background:#111;border-radius:6px;overflow:hidden;border:2px solid rgba(255,255,255,.1)}
+.hp-fill{height:100%;border-radius:4px;transition:width .5s ease;box-shadow:0 0 8px currentColor}
+.hp-val{color:var(--white);font-size:clamp(.28rem,1.4vw,.4rem)}
+.enemy-char-zone{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.02);
+}
+.enemy-char{
+  font-size:clamp(4rem,16vw,6.5rem);
+  animation:eidle 2s ease-in-out infinite;
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.7));
+}
+@keyframes eidle{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+.enemy-char.ehurt{animation:ehurt .5s ease forwards}
+@keyframes ehurt{0%,100%{transform:translateX(0);filter:drop-shadow(0 8px 16px rgba(0,0,0,.7))}25%{transform:translateX(-16px);filter:brightness(3) drop-shadow(0 0 25px red)}75%{transform:translateX(16px);filter:brightness(3) drop-shadow(0 0 25px red)}}
+.enemy-char.edead{animation:edead .8s ease forwards}
+@keyframes edead{0%{transform:rotate(0) translateY(0);opacity:1}100%{transform:rotate(-90deg) translateY(30px);opacity:0}}
+.enemy-char.evil-idle{filter:drop-shadow(0 0 20px #ff0000) drop-shadow(0 8px 16px rgba(0,0,0,.7))}
+
+.player-bar{
+  flex-shrink:0;padding:8px 14px;
+  background:rgba(0,0,0,.5);
+  border-bottom:3px solid var(--border);
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.player-char-sm{font-size:clamp(1.5rem,6vw,2.2rem);flex-shrink:0}
+.player-bar-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.player-bar-name{color:var(--cyan);font-size:clamp(.28rem,1.4vw,.4rem)}
+.player-bar .hp-track{height:10px}
+.player-weapons{
+  display:flex;gap:6px;flex-wrap:wrap;
+  font-size:clamp(.5rem,2.5vw,.8rem);
+}
+.weapon-icon{opacity:.4;transition:opacity .2s}
+.weapon-icon.active{opacity:1;filter:drop-shadow(0 0 5px var(--gold))}
+
+.action-zone{
+  flex-shrink:0;display:flex;border-top:2px solid var(--border);
+  min-height:130px;
+}
+.battle-log{
+  width:40%;padding:10px 12px;
+  background:rgba(0,0,0,.4);border-right:2px solid var(--border);
+  color:var(--white);font-size:clamp(.3rem,1.5vw,.42rem);
+  line-height:2;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;
+}
+.battle-menu{
+  flex:1;padding:10px 12px;
+  background:rgba(0,0,0,.3);
+  display:flex;flex-direction:column;gap:4px;
+  justify-content:center;
+}
+.menu-item{
+  color:rgba(255,255,255,.45);
+  font-size:clamp(.32rem,1.6vw,.48rem);
+  padding:6px 10px;border-radius:4px;
+  display:flex;align-items:center;gap:8px;
+  cursor:pointer;transition:background .1s,color .1s;
+  letter-spacing:1px;
+}
+.menu-item:hover,.menu-item.sel{
+  background:rgba(255,255,255,.1);color:var(--white);
+}
+.menu-item .arrow{color:var(--gold);font-size:clamp(.35rem,1.8vw,.52rem)}
+.menu-item.disabled{opacity:.28;cursor:not-allowed}
+
+.math-zone{
+  flex:1;padding:14px 16px;
+  background:rgba(0,0,0,.3);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+}
+.math-problem{
+  color:var(--white);font-size:clamp(1.4rem,7vw,2.4rem);
+  letter-spacing:4px;text-shadow:2px 2px 0 rgba(0,0,0,.6);
+}
+.math-input{
+  background:rgba(255,255,255,.08);border:3px solid var(--cyan);
+  border-radius:10px;padding:10px 20px;
+  color:var(--cyan);font-size:clamp(1.2rem,6vw,2rem);
+  min-width:100px;text-align:center;font-family:inherit;
+  box-shadow:0 0 15px rgba(0,229,255,.25);
+  transition:border-color .2s;
+}
+.math-input.wrong-input{border-color:var(--red);box-shadow:0 0 15px rgba(255,23,68,.35)}
+.math-hint{color:rgba(255,255,255,.4);font-size:clamp(.27rem,1.4vw,.38rem);text-align:center;line-height:2}
+
+/* ── REWARD ─────────────────── */
+#s-reward{
+  background:radial-gradient(ellipse at center,#1a2a1a 0%,#050510 100%);
+  align-items:center;justify-content:center;gap:16px;padding:24px;
+}
+.reward-icon{font-size:clamp(3rem,14vw,5.5rem);animation:ribob 1.5s ease-in-out infinite}
+@keyframes ribob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.08)}}
+.reward-label{color:var(--gold);font-size:clamp(.55rem,2.8vw,.85rem);text-align:center;text-shadow:2px 2px 0 rgba(0,0,0,.5)}
+.reward-desc{color:rgba(255,255,255,.75);font-size:clamp(.32rem,1.6vw,.46rem);text-align:center;line-height:2.2;max-width:340px}
+.reward-prompt{color:rgba(255,255,255,.4);font-size:clamp(.28rem,1.4vw,.4rem);animation:blink 1.2s step-end infinite}
+
+/* ── GAMEOVER ───────────────── */
+#s-gameover{
+  background:rgba(0,0,0,.94);
+  align-items:center;justify-content:center;gap:18px;
+}
+.go-icon{font-size:clamp(3.5rem,14vw,6rem)}
+.go-title{color:var(--red);font-size:clamp(.65rem,3.5vw,1.1rem);text-shadow:3px 3px 0 rgba(0,0,0,.5)}
+.go-sub{color:rgba(255,255,255,.6);font-size:clamp(.35rem,1.8vw,.5rem);text-align:center;line-height:2}
+.go-prompt{color:rgba(255,255,255,.45);font-size:clamp(.3rem,1.5vw,.42rem);animation:blink 1s step-end infinite}
+
+/* ── CREDITS ────────────────── */
+#s-credits{
+  background:radial-gradient(ellipse at center,#001a00 0%,#050510 100%);
+  align-items:center;justify-content:center;gap:14px;padding:24px;overflow:auto;
+}
+.cr-trophy{font-size:clamp(3.5rem,14vw,6rem);animation:trophy 2s ease-in-out infinite}
+@keyframes trophy{0%,100%{transform:rotate(-5deg) scale(1)}50%{transform:rotate(5deg) scale(1.1)}}
+.cr-title{color:var(--gold);font-size:clamp(.6rem,3vw,.95rem);text-align:center;line-height:2;text-shadow:3px 3px 0 rgba(0,0,0,.5)}
+.cr-chars{font-size:clamp(2rem,8vw,3.5rem);display:flex;gap:16px}
+.cr-sub{color:rgba(255,255,255,.65);font-size:clamp(.3rem,1.5vw,.42rem);text-align:center;line-height:2.2}
+.cr-prompt{color:rgba(255,255,255,.4);font-size:clamp(.28rem,1.4vw,.38rem);animation:blink 1.2s step-end infinite}
+</style>
+</head>
+<body>
+
+<div id="flash"></div>
+
+<!-- ═══════════════ TITLE ═══════════════ -->
+<div class="screen on" id="s-title">
+  <div class="title-stars" id="title-stars"></div>
+  <div class="title-logo">DINO-BOTS</div>
+  <div class="title-sub">DE REKENMISSIE</div>
+  <div class="title-chars"><span>🦖</span><span>⚡</span><span>🤖</span></div>
+  <div class="title-prompt">▶ DRUK OP SPATIE OM TE BEGINNEN</div>
+  <div class="title-keys">[ PIJLTJES = KIEZEN ]  [ CIJFERS = ANTWOORD ]  [ ENTER = OK ]</div>
+</div>
+
+<!-- ═══════════════ STORY ═══════════════ -->
+<div class="screen" id="s-story">
+  <div class="story-bg" id="story-bg"></div>
+  <div class="story-portraits" id="story-portraits">
+    <div class="portrait" id="port-left">
+      <div class="portrait-emoji" id="port-left-emoji">🦖</div>
+      <div class="portrait-name"  id="port-left-name">DINO-BOT</div>
+    </div>
+    <div class="portrait" id="port-right">
+      <div class="portrait-emoji" id="port-right-emoji">💀</div>
+      <div class="portrait-name"  id="port-right-name">REKENBREKKER</div>
+    </div>
+  </div>
+  <div class="dialog-box" id="dialog-box">
+    <div class="dialog-speaker" id="dialog-speaker">PROFESSOR DINO</div>
+    <div class="dialog-text"    id="dialog-text"></div>
+    <div class="dialog-prompt" id="dialog-prompt">▼ SPATIE</div>
+  </div>
+</div>
+
+<!-- ═══════════════ BATTLE ═══════════════ -->
+<div class="screen" id="s-battle">
+  <!-- Enemy section -->
+  <div class="enemy-zone" id="enemy-zone">
+    <div class="enemy-info">
+      <div class="enemy-name" id="e-name">CROCO-BOT</div>
+      <div class="hp-wrap">
+        <div class="hp-label" id="e-hp-label">HP</div>
+        <div class="hp-track"><div class="hp-fill" id="e-hp-fill" style="width:100%;color:#00E676"></div></div>
+        <div class="hp-val"   id="e-hp-val">8 / 8</div>
+      </div>
+    </div>
+    <div class="enemy-char-zone">
+      <div class="enemy-char" id="e-char">🐊</div>
+    </div>
+  </div>
+
+  <!-- Player bar -->
+  <div class="player-bar" id="player-bar">
+    <div class="player-char-sm" id="p-char-sm">🦖</div>
+    <div class="player-bar-info">
+      <div class="player-bar-name">DINO-BOT</div>
+      <div class="hp-wrap">
+        <div class="hp-track"><div class="hp-fill" id="p-hp-fill" style="width:100%;color:#00E5FF"></div></div>
+        <div class="hp-val" id="p-hp-val">12 / 12</div>
+      </div>
+    </div>
+    <div class="player-weapons" id="p-weapons">
+      <span class="weapon-icon active" title="Laser Claw">⚡</span>
+      <span class="weapon-icon"        title="Dino Schild">🛡️</span>
+      <span class="weapon-icon"        title="Vuur Adem">🔥</span>
+    </div>
+  </div>
+
+  <!-- Action zone: log + menu OR math -->
+  <div class="action-zone" id="action-zone">
+    <div class="battle-log" id="battle-log">Klaar voor gevecht!</div>
+
+    <!-- Menu panel (visible during menu phase) -->
+    <div class="battle-menu" id="battle-menu">
+      <div class="menu-item sel" id="mi-0" onclick="menuClick(0)"><span class="arrow">▶</span>⚡ AANVALLEN</div>
+      <div class="menu-item"    id="mi-1" onclick="menuClick(1)">　🔥 SPECIAAL</div>
+      <div class="menu-item"    id="mi-2" onclick="menuClick(2)">　💊 ITEM (x<span id="item-count">0</span>)</div>
+      <div class="menu-item"    id="mi-3" onclick="menuClick(3)">　🏃 RENNEN</div>
+    </div>
+
+    <!-- Math panel (shown during math phase) -->
+    <div class="math-zone" id="math-zone" style="display:none">
+      <div class="math-problem" id="math-problem">5 + 3 = ?</div>
+      <div class="math-input"   id="math-input">_</div>
+      <div class="math-hint">🔢 CIJFERS TYPEN · BACKSPACE=WISSEN · ENTER=OK</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ REWARD ═══════════════ -->
+<div class="screen" id="s-reward">
+  <div class="reward-icon" id="r-icon">⚡</div>
+  <div class="reward-label" id="r-label">LASER CLAW VRIJGESPEELD!</div>
+  <div class="reward-desc"  id="r-desc">Je Laser Claw doet nu meer schade!</div>
+  <div class="reward-prompt">▶ SPATIE OM DOOR TE GAAN</div>
+</div>
+
+<!-- ═══════════════ GAME OVER ═══════════════ -->
+<div class="screen" id="s-gameover">
+  <div class="go-icon">💔</div>
+  <div class="go-title">DINO-BOT IS VERSLAGEN!</div>
+  <div class="go-sub" id="go-sub">Je hebt gevochten als een kampioen.<br>Probeer het nog een keer!</div>
+  <div class="go-prompt">▶ SPATIE = OPNIEUW · M = MENU</div>
+</div>
+
+<!-- ═══════════════ CREDITS ═══════════════ -->
+<div class="screen" id="s-credits">
+  <div class="cr-trophy">🏆</div>
+  <div class="cr-chars"><span>🦖</span><span>✨</span><span>🤖</span></div>
+  <div class="cr-title" id="cr-title">DE REKENBREKKER IS VERSLAGEN!<br>DE WERELD IS GERED!</div>
+  <div class="cr-sub">JIJ BENT DE WARE DINO-BOT HELD!<br>OPTELLEN ✅ AFTREKKEN ✅<br>ONVERSLAANBAAR! ⚡</div>
+  <div class="cr-prompt">▶ SPATIE = OPNIEUW SPELEN</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// AUDIO
+// ═══════════════════════════════════════════════
+let AC = null;
+const ga = () => { if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)(); return AC; };
+function tone(f,t,d,del=0,v=.16){
+  try{const c=ga(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);
+  o.type=t;o.frequency.value=f;const s=c.currentTime+del;
+  g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d+.05);}catch(_){}
+}
+function sweep(f0,f1,t,d,del=0,v=.16){
+  try{const c=ga(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);
+  o.type=t;const s=c.currentTime+del;o.frequency.setValueAtTime(f0,s);o.frequency.exponentialRampToValueAtTime(f1,s+d);
+  g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d+.05);}catch(_){}
+}
+const S={
+  click:   ()=>tone(440,'square',.05,0,.09),
+  type:    ()=>tone(880,'square',.03,0,.05),
+  wrong:   ()=>{sweep(300,120,'sawtooth',.15);tone(100,'sawtooth',.2,.12,.22)},
+  hit:     ()=>{sweep(200,80,'sawtooth',.18);tone(60,'sawtooth',.25,.15,.28)},
+  correct: ()=>{tone(659,'square',.12);tone(784,'square',.15,.1);tone(1047,'square',.18,.22)},
+  fanfare: ()=>[523,659,784,1047,784,1047,1175].forEach((f,i)=>tone(f,'square',.2,i*.1)),
+  transform:()=>{sweep(180,900,'sawtooth',.18,0,.22);sweep(120,1400,'square',.22,.09,.16);tone(1047,'square',.16,.22,.2);tone(1568,'square',.2,.4,.2)},
+  item:    ()=>{sweep(440,880,'square',.1);tone(1047,'square',.15,.12)},
+  flee:    ()=>sweep(880,220,'square',.3),
+  death:   ()=>{sweep(440,110,'sawtooth',.5,0,.3)},
+  worldwin:()=>{[523,523,659,523,784,740,784].forEach((f,i)=>{if(f>0)tone(f,'square',.22,i*.15)})},
+};
+let BGI=null,BTUNE=[523,0,659,784,659,0,523,392,440,523,0,0],BTI=0;
+const startBg=()=>{if(BGI)return;BTI=0;BGI=setInterval(()=>{const f=BTUNE[BTI++%BTUNE.length];if(f)tone(f,'square',.18,0,.06)},220)};
+const stopBg=()=>{clearInterval(BGI);BGI=null};
+// Boss music (faster, more intense)
+let BSSI=null;const BOSS_TUNE=[659,0,659,784,0,659,523,0,659,0,740,659];
+const startBossBg=()=>{stopBg();if(BSSI)return;let bi=0;BSSI=setInterval(()=>{const f=BOSS_TUNE[bi++%BOSS_TUNE.length];if(f)tone(f,'square',.13,0,.08)},160)};
+const stopBossBg=()=>{clearInterval(BSSI);BSSI=null};
+
+// ═══════════════════════════════════════════════
+// GAME DATA
+// ═══════════════════════════════════════════════
+const CHAPTERS = [
+  {
+    id:0, name:'HOOFDSTUK 1: HET OERWOUD',
+    theme:'jungle',
+    bg:'linear-gradient(180deg,#0d2600 0%,#1a4a0d 50%,#0d2600 100%)',
+    math:'+', maxN:10, playerHp:12,
+    intro:[
+      {who:'PROFESSOR DINO',face:'🦕',side:'left',text:'DINO-BOT! Wakker worden! De Rekenbrekker heeft alle getallen gestolen uit onze wereld!'},
+      {who:'REKENBREKKER',face:'💀',side:'right',evil:true,text:'HA HA HA! Zonder getallen kan niemand optellen of aftrekken! Ik ben onoverwinnelijk!'},
+      {who:'DINO-BOT',face:'🦖',side:'left',text:'Dat zullen we nog wel eens zien! Mijn LASER CLAW werkt op rekenkracht!'},
+      {who:'PROFESSOR DINO',face:'🦕',side:'left',text:'Precies! Los de optelsommen op om aan te vallen. Pijltjes om te kiezen, ENTER om te bevestigen!'},
+    ],
+    encounters:[
+      {face:'🦕',name:'PTERODAC-TRON',hp:5,atk:1,isBoss:false,
+       appear:'Een PTERODAC-TRON verschijnt!',
+       defeat:'PTERODAC-TRON verslagen! Je vindt een POTION! (+1)',
+       reward:{potion:1}},
+      {face:'🐊',name:'CROCO-BOT',hp:7,atk:1,isBoss:false,
+       appear:'Een gevaarlijke CROCO-BOT verspert de weg!',
+       defeat:'CROCO-BOT is verpletterd! LASER CLAW UPGRADE! (+1 aanval)',
+       reward:{weapon:'laserUpgrade',atkBonus:1}},
+      {face:'🤖',name:'T-REX DROID',hp:9,atk:2,isBoss:false,
+       appear:'Een enorme T-REX DROID staat voor je!',
+       defeat:'T-REX DROID vernietigd! Het pad naar de Rekenbrekker is vrij!',
+       reward:null},
+      {face:'💀',name:'REKENBREKKER',hp:14,atk:2,isBoss:true,
+       appear:'DE REKENBREKKER staat voor je! Het grote gevecht begint NU!',
+       preText:'Jij waagt het om mij uit te dagen?! Dit ga jij niet winnen!',
+       defeat:'NOOOO! Onmogelijk! Jij bent te sterk... Ik vlucht naar de Vulkaan!',
+       reward:{icon:'🛡️',label:'DINO-SCHILD VRIJGESPEELD!',desc:'Als je Verdedigt kiest, vang je de aanval half op. De Rekenbrekker is gevlucht naar de Vulkaan!'}},
+    ],
+    outro:[
+      {who:'DINO-BOT',face:'🦖',side:'left',text:'JA! Het oerwoud is bevrijd! Mijn rekenkracht groeit!'},
+      {who:'PROFESSOR DINO',face:'🦕',side:'left',text:'Geweldig werk! Je hebt het DINO-SCHILD verdiend. Maar de Rekenbrekker is gevlucht naar de Vulkaan...'},
+      {who:'DINO-BOT',face:'🦖',side:'left',text:'Dan volgen we hem! We stoppen pas als hij definitief verslagen is!'},
+    ],
+  },
+  {
+    id:1, name:'HOOFDSTUK 2: DE VULKAAN',
+    theme:'volcano',
+    bg:'linear-gradient(180deg,#2a0000 0%,#6b1500 50%,#2a0000 100%)',
+    math:'-', maxN:10, playerHp:14,
+    intro:[
+      {who:'DINO-BOT',face:'🦖',side:'left',text:'De vulkaan... het is hier erg heet. En gevaarlijk. Maar ik geef niet op!'},
+      {who:'REKENBREKKER',face:'💀',side:'right',evil:true,text:'Welkom in mijn vulkaan! Hier gebruik ik AFTREKKEN als wapen! Kun jij dat aan?'},
+      {who:'DINO-BOT',face:'🦖',side:'left',text:'Aftrekken? Dat leer ik snel! 10 min 3 is... 7! Mijn Laser Claw is klaar!'},
+      {who:'PROFESSOR DINO',face:'🦕',side:'left',text:'Let op: bij aftrekken is het grote getal MIN het kleine getal. Jij kunt dit!'},
+    ],
+    encounters:[
+      {face:'🔥',name:'VUUR-ROBOT',hp:7,atk:2,isBoss:false,
+       appear:'Een VUUR-ROBOT springt te voorschijn!',
+       defeat:'VUUR-ROBOT verslagen! Je vindt een POTION! (+2)',
+       reward:{potion:2}},
+      {face:'🌋',name:'LAVA-GOLEM',hp:9,atk:2,isBoss:false,
+       appear:'Een LAVA-GOLEM rijst op uit de lava!',
+       defeat:'LAVA-GOLEM vernietigd! VUUR-ADEM vrijgespeeld!',
+       reward:{weapon:'fireBreath',atkBonus:1}},
+      {face:'🦾',name:'STAAL-TITAN',hp:11,atk:3,isBoss:false,
+       appear:'De STAAL-TITAN verspert de weg naar de eindbaas!',
+       defeat:'STAAL-TITAN neergeslagen! De eindbaas wacht!',
+       reward:null},
+      {face:'💀',name:'REKENBREKKER',hp:18,atk:3,isBoss:true,
+       appear:'REKENBREKKER bij de krater! Hij ziet er sterker uit dan ooit!',
+       preText:'Aftrekken is moeilijker dan optellen! Hier verlies jij zeker!',
+       defeat:'AAARGH! Je rekenkracht is te groot! Ik vlucht naar de RUIMTE!',
+       reward:{icon:'🔥',label:'VUUR-ADEM VRIJGESPEELD!',desc:'Je Speciaal aanval doet nu extra schade! De Rekenbrekker vlucht naar de ruimte!'}},
+    ],
+    outro:[
+      {who:'DINO-BOT',face:'🦖',side:'left',text:'De vulkaan is bevrijd! Ik kan nu optellen EN aftrekken!'},
+      {who:'PROFESSOR DINO',face:'🦕',side:'left',text:'Indrukwekkend! Je VUUR-ADEM maakt je Speciaal aanval veel krachtiger!'},
+      {who:'DINO-BOT',face:'🦖',side:'left',text:'Naar de ruimte! De eindstrijd wacht!'},
+    ],
+  },
+  {
+    id:2, name:'HOOFDSTUK 3: DE RUIMTE',
+    theme:'space',
+    bg:'linear-gradient(180deg,#000005 0%,#0a0a2e 50%,#000005 100%)',
+    math:'mixed', maxN:12, playerHp:16,
+    intro:[
+      {who:'DINO-BOT',face:'🦖',side:'left',text:'De ruimte... de Rekenbrekker heeft zijn laatste fort hier gebouwd.'},
+      {who:'REKENBREKKER',face:'💀',side:'right',evil:true,text:'HAHA! Nu gebruik ik zowel optellen ALS aftrekken door elkaar! Geen enkele held overleeft dit!'},
+      {who:'DINO-BOT',face:'🦖',side:'left',text:'Maar ik ken beide! Optellen én aftrekken. Vandaag eindigt de strijd voorgoed!'},
+    ],
+    encounters:[
+      {face:'👾',name:'RUIMTE-ALIEN',hp:8,atk:2,isBoss:false,
+       appear:'Een RUIMTE-ALIEN valt aan!',
+       defeat:'RUIMTE-ALIEN verslagen! +2 POTIONS!',
+       reward:{potion:2}},
+      {face:'🛸',name:'UFO-DROID',hp:11,atk:3,isBoss:false,
+       appear:'Een gevaarlijke UFO-DROID daalt neer!',
+       defeat:'UFO-DROID vernietigd! MEGA-STRIKE vrijgespeeld!',
+       reward:{weapon:'megaStrike',atkBonus:2}},
+      {face:'☄️',name:'KOMEET-BEAST',hp:13,atk:3,isBoss:false,
+       appear:'Een enorme KOMEET-BEAST staat voor je!',
+       defeat:'KOMEET-BEAST verslagen! De weg naar de eindbaas is vrij!',
+       reward:null},
+      {face:'💀',name:'MEGA REKENBREKKER',hp:24,atk:4,isBoss:true,
+       appear:'MEGA REKENBREKKER in zijn ultieme vorm! Dit is het eindgevecht!',
+       preText:'Ik ben sterker dan ooit! Gemengde sommen door elkaar! Geef op, Dino-Bot!',
+       defeat:'NOOOOOO! Dit is ONMOGELIJK! Jij bent de sterkste rekenheld ooit! Ik geef op... alle getallen zijn vrij!',
+       reward:{icon:'🏆',label:'OVERWINNING! DE WERELD IS GERED!',desc:'Je hebt de Rekenbrekker definitief verslagen! Optellen + aftrekken: jij bent de ultieme DINO-BOT KAMPIOEN!'}},
+    ],
+    outro:[
+      {who:'PROFESSOR DINO',face:'🦕',side:'left',text:'ONGELOOFLIJK! Je hebt het gedaan! Alle getallen zijn bevrijd!'},
+      {who:'DINO-BOT',face:'🦖',side:'left',text:'Optellen, aftrekken... ik ken het allemaal nu. Geen enkel probleem is te moeilijk!'},
+      {who:'PROFESSOR DINO',face:'🦕',side:'left',text:'Jij bent de grootste DINO-BOT HELD die ooit heeft bestaan! De wereld is veilig!'},
+    ],
+  },
+];
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+const G={
+  screen:'title',
+  chIdx:0, encIdx:0,
+  storyIdx:0, storyMode:'intro', // 'intro' | 'outro'
+  storyTyping:false, storyFull:'', storyShown:'',
+  battlePhase:'menu',  // 'menu'|'math'|'enemy'|'wait'|'flee'
+  cursor:0,
+  input:'',
+  question:{a:0,b:0,op:'+',ans:0},
+  attackMode:'normal', // 'normal'|'special'
+  isDefending:false,
+  player:{hp:12,maxHp:12,atk:2,items:0,shield:false,fire:false,mega:false},
+  enemy:{hp:0,maxHp:0,atk:0,face:'',name:'',isBoss:false},
+  rewardAfter:null, // 'encounter'|'outro'
+};
+
+function curCh(){return CHAPTERS[G.chIdx]}
+function curEnc(){return curCh().encounters[G.encIdx]}
+
+// ═══════════════════════════════════════════════
+// SCREEN HELPERS
+// ═══════════════════════════════════════════════
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  G.screen=id.replace('s-','');
+}
+function flash(c){const e=document.getElementById('flash');e.className='flash-ov '+c;e.offsetHeight;e.classList.add('go')}
+function bodyShake(){document.body.classList.remove('shake');document.body.offsetHeight;document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),450)}
+function particles(items,n){
+  for(let i=0;i<n;i++)setTimeout(()=>{
+    const p=document.createElement('div');p.className='particle';
+    p.textContent=items[Math.floor(Math.random()*items.length)];
+    p.style.cssText=`left:${10+Math.random()*80}vw;top:${35+Math.random()*40}vh;animation-duration:${.8+Math.random()*.7}s;animation-delay:${i*.05}s;`;
+    document.body.appendChild(p);setTimeout(()=>p.remove(),1700);
+  },i*55);
+}
+
+// ═══════════════════════════════════════════════
+// TITLE
+// ═══════════════════════════════════════════════
+(()=>{
+  const el=document.getElementById('title-stars');
+  for(let i=0;i<70;i++){
+    const d=document.createElement('div');d.className='tstar';
+    d.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${1+Math.random()*3}px;height:${1+Math.random()*3}px;animation-delay:${Math.random()*2}s;animation-duration:${1.5+Math.random()*2}s;`;
+    el.appendChild(d);
+  }
+})();
+
+function startNewGame(){
+  stopBg();stopBossBg();
+  G.chIdx=0;G.encIdx=0;
+  // Reset player
+  G.player={hp:12,maxHp:12,atk:2,items:0,shield:false,fire:false,mega:false};
+  beginChapter();
+}
+
+// ═══════════════════════════════════════════════
+// STORY / DIALOG
+// ═══════════════════════════════════════════════
+let twTimer=null;
+function beginChapter(){
+  stopBg();stopBossBg();
+  const ch=curCh();
+  // Reset player HP for new chapter (keep items/weapons)
+  G.player.hp=ch.playerHp;
+  G.player.maxHp=ch.playerHp;
+  G.storyMode='intro';
+  G.storyIdx=0;
+  showStoryPanel();
+}
+
+function showStoryPanel(){
+  const ch=curCh();
+  const scenes=G.storyMode==='intro'?ch.intro:ch.outro;
+  if(G.storyIdx>=scenes.length){
+    if(G.storyMode==='intro'){
+      // Start first encounter
+      G.encIdx=0;
+      startEncounter();
+    } else {
+      // After outro: reward or next chapter
+      if(G.rewardAfter==='outro'){
+        const enc=curCh().encounters[curCh().encounters.length-1];
+        showReward(enc.reward,()=>{
+          G.rewardAfter=null;
+          advanceChapter();
+        });
+      } else {
+        advanceChapter();
+      }
+    }
+    return;
+  }
+  const sc=scenes[G.storyIdx];
+  show('s-story');
+  startBg();
+
+  // Background
+  document.getElementById('story-bg').style.background=ch.bg;
+
+  // Portraits
+  const pl=document.getElementById('port-left');
+  const pr=document.getElementById('port-right');
+  const ple=document.getElementById('port-left-emoji');
+  const pln=document.getElementById('port-left-name');
+  const pre=document.getElementById('port-right-emoji');
+  const prn=document.getElementById('port-right-name');
+
+  // Find all participants in this story
+  const leftScenes =scenes.filter(s=>s.side==='left');
+  const rightScenes=scenes.filter(s=>s.side==='right');
+  if(leftScenes.length){ple.textContent=leftScenes[0].face;pln.textContent=leftScenes[0].who}
+  if(rightScenes.length){pre.textContent=rightScenes[0].face;prn.textContent=rightScenes[0].who;pr.classList.toggle('evil',!!rightScenes[0].evil)}
+
+  pl.classList.toggle('show',true);
+  pl.classList.toggle('dim', sc.side!=='left');
+  pr.classList.toggle('show',rightScenes.length>0);
+  pr.classList.toggle('dim', sc.side!=='right');
+
+  // Speaker
+  const sp=document.getElementById('dialog-speaker');
+  sp.textContent=sc.who;
+  sp.className='dialog-speaker'+(sc.evil?' evil':'');
+
+  // Typewriter
+  typewrite(sc.text);
+}
+
+function typewrite(text){
+  if(twTimer)clearInterval(twTimer);
+  G.storyFull=text;G.storyShown='';G.storyTyping=true;
+  const el=document.getElementById('dialog-text');
+  el.textContent='';
+  document.getElementById('dialog-prompt').style.display='none';
+  let i=0;
+  twTimer=setInterval(()=>{
+    G.storyShown+=text[i];
+    el.textContent=G.storyShown;
+    S.type();
+    i++;
+    if(i>=text.length){clearInterval(twTimer);G.storyTyping=false;document.getElementById('dialog-prompt').style.display=''}
+  },38);
+}
+
+function advanceStory(){
+  S.click();
+  if(G.storyTyping){
+    // Skip to end
+    if(twTimer)clearInterval(twTimer);
+    G.storyTyping=false;
+    document.getElementById('dialog-text').textContent=G.storyFull;
+    document.getElementById('dialog-prompt').style.display='';
+    return;
+  }
+  G.storyIdx++;
+  showStoryPanel();
+}
+
+// ═══════════════════════════════════════════════
+// ENCOUNTER → BATTLE
+// ═══════════════════════════════════════════════
+function startEncounter(){
+  stopBg();stopBossBg();
+  const enc=curEnc();
+  const ch=curCh();
+
+  // Show encounter announcement via story screen
+  const sc={who:enc.isBoss?'REKENBREKKER':'DINO-BOT',face:enc.isBoss?enc.face:'🦖',side:enc.isBoss?'right':'left',
+    text:enc.appear,evil:enc.isBoss};
+  if(enc.preText){sc.text=enc.appear+' '+enc.preText}
+
+  show('s-story');
+  startBg();
+  document.getElementById('story-bg').style.background=ch.bg;
+
+  const pl=document.getElementById('port-left');
+  const pr=document.getElementById('port-right');
+  document.getElementById('port-left-emoji').textContent='🦖';
+  document.getElementById('port-left-name').textContent='DINO-BOT';
+  document.getElementById('port-right-emoji').textContent=enc.face;
+  document.getElementById('port-right-name').textContent=enc.name;
+  pr.classList.toggle('evil',enc.isBoss);
+  pl.classList.add('show');pl.classList.remove('dim');
+  pr.classList.add('show');pr.classList.toggle('dim',!enc.isBoss);
+
+  const sp=document.getElementById('dialog-speaker');
+  sp.textContent=enc.isBoss?enc.name:'MELDING';sp.className='dialog-speaker'+(enc.isBoss?' evil':'');
+
+  G.storyTyping=false; // single panel, tap once to battle
+  const fullText=enc.preText?enc.appear+'\n'+enc.preText:enc.appear;
+  typewrite(fullText);
+
+  // Override advanceStory to start battle
+  G._nextAction=()=>beginBattle(enc,ch);
+}
+
+function beginBattle(enc,ch){
+  stopBg();
+  if(enc.isBoss)startBossBg(); else startBg();
+
+  G.enemy={hp:enc.hp,maxHp:enc.hp,atk:enc.atk,face:enc.face,name:enc.name,isBoss:enc.isBoss};
+  G.isDefending=false;
+  G.battlePhase='menu';
+  G.cursor=0;
+  G.input='';
+
+  // Render
+  document.getElementById('e-name').textContent=enc.name;
+  document.getElementById('e-char').textContent=enc.face;
+  document.getElementById('e-char').className='enemy-char'+(enc.isBoss?' evil-idle':'');
+  renderEnemyHp();
+  renderPlayerHp();
+  updateWeapons();
+  document.getElementById('item-count').textContent=G.player.items;
+
+  // Menu
+  document.getElementById('battle-menu').style.display='';
+  document.getElementById('math-zone').style.display='none';
+  document.getElementById('action-zone').style.display='flex';
+
+  setLog('Wat doe jij?');
+  renderMenu();
+  show('s-battle');
+}
+
+// ═══════════════════════════════════════════════
+// BATTLE UI
+// ═══════════════════════════════════════════════
+function renderEnemyHp(){
+  const pct=Math.max(0,G.enemy.hp/G.enemy.maxHp*100);
+  const fill=document.getElementById('e-hp-fill');
+  fill.style.width=pct+'%';
+  fill.style.color=pct>50?'#00E676':pct>25?'#FFD740':'#FF1744';
+  document.getElementById('e-hp-val').textContent=Math.max(0,G.enemy.hp)+' / '+G.enemy.maxHp;
+}
+function renderPlayerHp(){
+  const pct=Math.max(0,G.player.hp/G.player.maxHp*100);
+  const fill=document.getElementById('p-hp-fill');
+  fill.style.width=pct+'%';
+  fill.style.color=pct>50?'#00E5FF':pct>25?'#FFD740':'#FF1744';
+  document.getElementById('p-hp-val').textContent=Math.max(0,G.player.hp)+' / '+G.player.maxHp;
+}
+function updateWeapons(){
+  const icons=document.querySelectorAll('.weapon-icon');
+  icons[0].classList.toggle('active',true);
+  icons[1].classList.toggle('active',G.player.shield);
+  icons[2].classList.toggle('active',G.player.fire||G.player.mega);
+}
+function setLog(msg){document.getElementById('battle-log').textContent=msg}
+
+function renderMenu(){
+  const labels=[
+    '⚡ AANVALLEN',
+    (G.player.fire||G.player.mega)?'🔥 SPECIAAL':'🔥 SPECIAAL',
+    '💊 ITEM (x'+G.player.items+')',
+    '🏃 RENNEN',
+  ];
+  for(let i=0;i<4;i++){
+    const m=document.getElementById('mi-'+i);
+    const sel=i===G.cursor;
+    m.className='menu-item'+(sel?' sel':'');
+    const isDisabled=(i===1&&!G.player.fire&&!G.player.mega)||(i===2&&G.player.items<=0)||(i===3&&G.enemy.isBoss);
+    if(isDisabled)m.classList.add('disabled');
+    m.innerHTML='<span class="arrow">'+(sel?'▶':'　')+'</span>'+labels[i];
+  }
+}
+
+// ═══════════════════════════════════════════════
+// BATTLE ACTIONS
+// ═══════════════════════════════════════════════
+function menuClick(i){
+  if(G.battlePhase!=='menu'&&G.battlePhase!=='wait')return;
+  G.cursor=i;renderMenu();
+  setTimeout(selectMenuAction,80);
+}
+
+function selectMenuAction(){
+  if(G.battlePhase!=='menu')return;
+  const i=G.cursor;
+  // Disabled checks
+  if(i===1&&!G.player.fire&&!G.player.mega){setLog('Geen Speciaal aanval! Versla vijanden om hem vrij te spelen.');return}
+  if(i===2&&G.player.items<=0){setLog('Geen Items! Versla vijanden om potions te vinden.');return}
+  if(i===3&&G.enemy.isBoss){setLog('Je kunt niet vluchten van de eindbaas!');return}
+
+  S.click();
+  G.isDefending=false;
+  if(i===0){G.attackMode='normal';openMath()}
+  else if(i===1){G.attackMode='special';openMath()}
+  else if(i===2){useItem()}
+  else{flee()}
+}
+
+function openMath(){
+  const ch=curCh();
+  let op=ch.math==='mixed'?(Math.random()<.5?'+':'-'):ch.math;
+  let a,b;
+  const max=ch.maxN;
+  if(op==='+'){
+    a=1+Math.floor(Math.random()*max);
+    b=1+Math.floor(Math.random()*(max-a+1));
+  } else {
+    a=2+Math.floor(Math.random()*(max-1));
+    b=1+Math.floor(Math.random()*(a-1));
+  }
+  const ans=op==='+'?a+b:a-b;
+  G.question={a,b,op,ans};
+  G.input='';
+  G.battlePhase='math';
+
+  document.getElementById('battle-menu').style.display='none';
+  document.getElementById('math-zone').style.display='flex';
+  document.getElementById('math-problem').textContent=`${a} ${op==='+'?'+':'−'} ${b} = ?`;
+  document.getElementById('math-input').textContent='_';
+  document.getElementById('math-input').className='math-input';
+  setLog(G.attackMode==='special'?'🔥 SPECIAAL aanval! Los de som op!':'⚡ Aanvallen! Los de som op!');
+}
+
+function addDigit(d){
+  if(G.input.length>=2)return;
+  G.input+=d;
+  document.getElementById('math-input').textContent=G.input||'_';
+  S.click();
+}
+function removeDigit(){
+  G.input=G.input.slice(0,-1);
+  document.getElementById('math-input').textContent=G.input||'_';
+  S.click();
+}
+function submitMath(){
+  if(!G.input)return;
+  const ans=parseInt(G.input,10);
+  const mi=document.getElementById('math-input');
+  if(ans===G.question.ans){
+    // CORRECT
+    mi.style.borderColor='var(--green)';
+    S.correct();
+    flash('y');
+    setTimeout(()=>doPlayerAttack(true),300);
+  } else {
+    mi.className='math-input wrong-input';
+    S.wrong();bodyShake();
+    setTimeout(()=>doPlayerAttack(false),500);
+  }
+}
+
+function doPlayerAttack(correct){
+  document.getElementById('battle-menu').style.display='';
+  document.getElementById('math-zone').style.display='none';
+
+  if(correct){
+    const bonus=G.attackMode==='special'?2:0;
+    const dmg=G.player.atk+bonus;
+    G.enemy.hp=Math.max(0,G.enemy.hp-dmg);
+    // Enemy hurt anim
+    const ec=document.getElementById('e-char');
+    ec.className='enemy-char ehurt'+(G.enemy.isBoss?' evil-idle':'');
+    setTimeout(()=>{ec.className='enemy-char'+(G.enemy.isBoss?' evil-idle':'')},600);
+    S.transform();flash('g');
+    particles(['⚡','💥','✨'],10);
+    renderEnemyHp();
+    setLog(`RAAK! ${G.enemy.name} verliest ${dmg} HP!`);
+
+    if(G.enemy.hp<=0){
+      setTimeout(enemyDefeated,800);
+    } else {
+      setTimeout(enemyTurn,900);
+    }
+  } else {
+    setLog(`Fout antwoord! Het goede was ${G.question.ans}. ${G.enemy.name} valt aan!`);
+    setTimeout(enemyTurn,700);
+  }
+}
+
+function useItem(){
+  G.player.items--;
+  const heal=3;
+  G.player.hp=Math.min(G.player.maxHp,G.player.hp+heal);
+  S.item();flash('g');
+  renderPlayerHp();
+  document.getElementById('item-count').textContent=G.player.items;
+  setLog(`💊 POTION gebruikt! +${heal} HP hersteld!`);
+  setTimeout(enemyTurn,900);
+}
+
+function flee(){
+  if(Math.random()<.35){
+    setLog('Je ontsnapt niet! '+G.enemy.name+' valt aan!');
+    S.flee();
+    setTimeout(enemyTurn,900);
+  } else {
+    setLog('Je ontsnapt! Het gevecht is voorbij.');
+    S.flee();
+    G.battlePhase='wait';
+    setTimeout(()=>{
+      // Restart this encounter
+      G.encIdx=Math.max(0,G.encIdx);
+      afterBattle(false);
+    },1200);
+  }
+}
+
+function enemyTurn(){
+  G.battlePhase='enemy';
+  let dmg=G.enemy.atk;
+  if(G.isDefending&&G.player.shield)dmg=Math.max(1,Math.floor(dmg/2));
+  G.player.hp=Math.max(0,G.player.hp-dmg);
+  S.hit();flash('r');bodyShake();
+  renderPlayerHp();
+  document.getElementById('p-char-sm').style.filter='brightness(3)';
+  setTimeout(()=>document.getElementById('p-char-sm').style.filter='',500);
+  setLog(`${G.enemy.name} valt aan! Dino-Bot verliest ${dmg} HP!`+(G.isDefending&&G.player.shield?' (geblokt!)':''));
+  G.isDefending=false;
+
+  if(G.player.hp<=0){
+    setTimeout(playerDefeated,900);
+  } else {
+    G.battlePhase='menu';
+    renderMenu();
+    setTimeout(()=>setLog('Wat doe jij?'),800);
+  }
+}
+
+// ═══════════════════════════════════════════════
+// WIN / LOSE
+// ═══════════════════════════════════════════════
+function enemyDefeated(){
+  stopBg();stopBossBg();
+  S.fanfare();
+  particles(['⭐','🌟','💫','✨','🎉'],20);
+
+  const ec=document.getElementById('e-char');
+  ec.className='enemy-char edead';
+
+  const enc=curEnc();
+  setLog(enc.defeat);
+
+  // Apply reward
+  if(enc.reward){
+    if(enc.reward.potion)G.player.items+=enc.reward.potion;
+    if(enc.reward.atkBonus)G.player.atk+=enc.reward.atkBonus;
+    if(enc.reward.weapon==='laserUpgrade'){}
+    if(enc.reward.weapon==='fireBreath')G.player.fire=true;
+    if(enc.reward.weapon==='megaStrike'){G.player.mega=true;G.player.fire=true}
+  }
+  document.getElementById('item-count').textContent=G.player.items;
+  updateWeapons();
+
+  G.battlePhase='wait';
+  setTimeout(()=>afterBattle(true),1400);
+}
+
+function afterBattle(won){
+  if(!won){G.encIdx=Math.max(0,G.encIdx);nextEncounter(false);return}
+  const enc=curEnc();
+  if(enc.isBoss&&enc.reward&&enc.reward.icon){
+    // Show reward screen then outro
+    G.rewardAfter='outro';
+    showReward(enc.reward,()=>{
+      G.storyMode='outro';G.storyIdx=0;showStoryPanel();
+    });
+  } else {
+    G.encIdx++;
+    nextEncounter(true);
+  }
+}
+
+function nextEncounter(cont){
+  const ch=curCh();
+  if(G.encIdx>=ch.encounters.length){
+    // Chapter done via boss reward flow
+    return;
+  }
+  G.storyTyping=false;
+  startEncounter();
+}
+
+function advanceChapter(){
+  stopBg();stopBossBg();
+  G.chIdx++;
+  if(G.chIdx>=CHAPTERS.length){
+    // GAME COMPLETE
+    S.worldwin();
+    particles(['🏆','⭐','🌟','💫','✨','🎉','🦖','🤖'],50);
+    show('s-credits');
+    startBg();
+    return;
+  }
+  G.encIdx=0;
+  beginChapter();
+}
+
+function showReward(reward,cb){
+  stopBg();stopBossBg();
+  S.worldwin();
+  particles(['⭐','🌟','✨','💫','🎉'],25);
+  document.getElementById('r-icon').textContent=reward.icon||'⭐';
+  document.getElementById('r-label').textContent=reward.label||'BELONING!';
+  document.getElementById('r-desc').textContent=reward.desc||'';
+  show('s-reward');
+  G._rewardCb=cb;
+}
+
+function playerDefeated(){
+  stopBg();stopBossBg();
+  S.death();flash('r');
+  document.getElementById('go-sub').textContent=
+    `Verslagen door ${G.enemy.name}!\nJij hebt gevochten als een kampioen.\nProbeer het nog een keer!`;
+  show('s-gameover');
+}
+
+// ═══════════════════════════════════════════════
+// KEYBOARD HANDLER
+// ═══════════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();
+
+  const sc=G.screen;
+
+  if(sc==='title'){
+    if(e.key===' '||e.key==='Enter'){S.click();startNewGame();}
+    return;
+  }
+  if(sc==='story'){
+    if(e.key===' '||e.key==='Enter'){
+      if(G._nextAction){const fn=G._nextAction;G._nextAction=null;
+        if(G.storyTyping){if(twTimer)clearInterval(twTimer);G.storyTyping=false;document.getElementById('dialog-text').textContent=G.storyFull;document.getElementById('dialog-prompt').style.display='';return}
+        fn();}
+      else advanceStory();
+    }
+    return;
+  }
+  if(sc==='battle'){
+    if(G.battlePhase==='menu'){
+      if(e.key==='ArrowUp'){G.cursor=Math.max(0,G.cursor-1);renderMenu();S.click()}
+      else if(e.key==='ArrowDown'){G.cursor=Math.min(3,G.cursor+1);renderMenu();S.click()}
+      else if(e.key==='Enter'||e.key===' ')selectMenuAction();
+      else if(e.key.toLowerCase()==='a'){G.cursor=0;selectMenuAction()}
+      else if(e.key.toLowerCase()==='s'){G.cursor=1;selectMenuAction()}
+      else if(e.key.toLowerCase()==='i'){G.cursor=2;selectMenuAction()}
+      else if(e.key.toLowerCase()==='r'){G.cursor=3;selectMenuAction()}
+    }
+    else if(G.battlePhase==='math'){
+      if(e.key>='0'&&e.key<='9')addDigit(e.key);
+      else if(e.key==='Backspace')removeDigit();
+      else if(e.key==='Enter'||e.key===' ')submitMath();
+    }
+    return;
+  }
+  if(sc==='reward'){
+    if(e.key===' '||e.key==='Enter'){S.click();if(G._rewardCb){const fn=G._rewardCb;G._rewardCb=null;fn()}}
+    return;
+  }
+  if(sc==='gameover'){
+    if(e.key===' '||e.key==='Enter'){S.click();retryFromGameOver()}
+    if(e.key.toLowerCase()==='m'){S.click();show('s-title')}
+    return;
+  }
+  if(sc==='credits'){
+    if(e.key===' '||e.key==='Enter'){S.click();show('s-title')}
+    return;
+  }
+});
+
+// Touch/click fallback for tablets
+document.getElementById('s-story').addEventListener('click',()=>{
+  if(G._nextAction){const fn=G._nextAction;G._nextAction=null;
+    if(G.storyTyping){if(twTimer)clearInterval(twTimer);G.storyTyping=false;document.getElementById('dialog-text').textContent=G.storyFull;document.getElementById('dialog-prompt').style.display='';return}
+    fn();}
+  else advanceStory();
+});
+document.getElementById('s-reward').addEventListener('click',()=>{
+  S.click();if(G._rewardCb){const fn=G._rewardCb;G._rewardCb=null;fn()}
+});
+document.getElementById('s-gameover').addEventListener('click',()=>{S.click();retryFromGameOver()});
+document.getElementById('s-credits').addEventListener('click',()=>{S.click();show('s-title')});
+document.getElementById('s-title').addEventListener('click',()=>{S.click();startNewGame()});
+
+// Mobile number buttons — optional button row
+function addMobileNumpad(){
+  if(window.innerWidth>600)return; // Only on small screens
+  const zone=document.getElementById('math-zone');
+  if(document.getElementById('numpad'))return;
+  const np=document.createElement('div');
+  np.id='numpad';
+  np.style.cssText='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:260px;margin-top:4px';
+  [1,2,3,4,5,6,7,8,9,0,'←','OK'].forEach(k=>{
+    const b=document.createElement('button');
+    b.textContent=k;
+    b.style.cssText='font-family:inherit;font-size:clamp(.8rem,4vw,1.1rem);padding:10px 14px;border-radius:8px;border:2px solid var(--border);background:#1a1a2e;color:white;cursor:pointer;min-width:44px';
+    b.addEventListener('click',()=>{
+      if(k==='←')removeDigit();
+      else if(k==='OK')submitMath();
+      else addDigit(String(k));
+    });
+    np.appendChild(b);
+  });
+  zone.appendChild(np);
+}
+
+// Observe when math-zone becomes visible
+const mathObs=new MutationObserver(()=>{
+  if(document.getElementById('math-zone').style.display!=='none')addMobileNumpad();
+});
+mathObs.observe(document.getElementById('math-zone'),{attributes:true,attributeFilter:['style']});
+
+function retryFromGameOver(){
+  // Restart current chapter from beginning
+  G.encIdx=0;
+  G.player={hp:curCh().playerHp,maxHp:curCh().playerHp,atk:2+(G.player.fire?1:0)+(G.player.mega?1:0),
+    items:0,shield:G.player.shield,fire:G.player.fire,mega:G.player.mega};
+  startEncounter();
+}
+</script>
+</body>
+</html>
