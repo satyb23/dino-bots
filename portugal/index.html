@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>Portugal 2026 🇵🇹</title>
+<style>
+:root{
+  --blue:#1d4ed8;--blue-dk:#1e3a8a;--red:#dc2626;--green:#16a34a;
+  --amber:#d97706;--gray:#6b7280;--bg:#f5f5f4;--white:#fff;
+  --text:#1c1917;--muted:#78716c;--border:#e7e5e4;--r:12px;
+  --shadow:0 1px 3px rgba(0,0,0,.1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── Header ── */
+.hdr{background:linear-gradient(135deg,var(--blue-dk),var(--blue));color:#fff;padding:16px 20px 14px;position:sticky;top:0;z-index:100}
+.hdr h1{font-size:19px;font-weight:700}
+.hdr p{font-size:12px;opacity:.75;margin-top:2px}
+
+/* ── Bottom nav ── */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;padding:7px 2px 6px;background:none;border:none;cursor:pointer;font-size:9px;color:var(--gray);gap:2px;transition:color .15s}
+.nb .ic{font-size:21px;line-height:1}
+.nb.on{color:var(--blue);font-weight:600}
+
+/* ── Main ── */
+.main{padding:14px;padding-bottom:80px}
+.sec{display:none}.sec.on{display:block}
+
+/* ── Cards ── */
+.card{background:#fff;border-radius:var(--r);padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.ct{font-size:15px;font-weight:600}
+.cs{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* ── Badges ── */
+.b{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.b-g{background:#dcfce7;color:#15803d}
+.b-y{background:#fef9c3;color:#a16207}
+.b-b{background:#dbeafe;color:#1d4ed8}
+.b-r{background:#fee2e2;color:#dc2626}
+.b-x{background:#f3f4f6;color:#6b7280}
+
+/* ── Payment rows ── */
+.pr{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.pr:last-child{border-bottom:none}
+.paid{color:var(--green);font-weight:600}
+.unpaid{color:var(--red)}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:10px 16px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:600;transition:opacity .15s}
+.btn:active{opacity:.75}
+.bp{background:var(--blue);color:#fff}
+.bd{background:var(--red);color:#fff}
+.bg{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+.bs{padding:6px 12px;font-size:12px}
+.bi{width:34px;height:34px;padding:0;justify-content:center;border-radius:50%}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:72px;right:18px;width:54px;height:54px;border-radius:50%;background:var(--blue);color:#fff;font-size:28px;line-height:54px;text-align:center;border:none;cursor:pointer;box-shadow:0 4px 14px rgba(29,78,216,.45);z-index:90}
+
+/* ── Modal ── */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:flex-end}
+.mo.on{display:flex}
+.md{background:#fff;width:100%;max-height:92vh;border-radius:20px 20px 0 0;padding:20px;overflow-y:auto}
+.mt{font-size:17px;font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.mx{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
+
+/* ── Forms ── */
+.fg{margin-bottom:13px}
+label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:15px;color:var(--text);background:#fff;outline:none;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:76px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fa{display:flex;gap:9px;margin-top:18px}
+.fa .btn{flex:1;justify-content:center}
+.ckrow{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0}
+.ckrow input[type=checkbox]{width:18px;height:18px;cursor:pointer;flex-shrink:0}
+
+/* ── Taken ── */
+.ti{display:flex;align-items:center;gap:11px;padding:12px;background:#fff;border-radius:var(--r);margin-bottom:8px;box-shadow:var(--shadow)}
+.ti.done{opacity:.5}
+.ti.done .tt{text-decoration:line-through}
+.tc{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--border);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .15s}
+.tc.done{background:var(--green);border-color:var(--green);color:#fff}
+.tt{flex:1;font-size:14px}
+.tm{font-size:11px;color:var(--muted);margin-top:1px}
+.pl-h{border-left:3px solid var(--red)}
+.pl-m{border-left:3px solid var(--amber)}
+.pl-l{border-left:3px solid var(--green)}
+
+/* ── Dag cards ── */
+.dc{background:#fff;border-radius:var(--r);margin-bottom:10px;overflow:hidden;box-shadow:var(--shadow)}
+.dh{background:var(--blue);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+.dd{font-weight:700;font-size:14px}
+.dw{font-size:11px;opacity:.75}
+.db{padding:12px 16px}
+.df{font-size:13px;color:var(--muted);margin-bottom:5px}
+.df strong{color:var(--text)}
+.de{font-size:13px;color:var(--muted);font-style:italic}
+
+/* ── Overzicht stats ── */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
+.sc{background:#fff;border-radius:var(--r);padding:14px;box-shadow:var(--shadow);text-align:center}
+.sv{font-size:24px;font-weight:800;color:var(--blue)}
+.sl{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ── Sync box ── */
+.sync{background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:var(--r);padding:15px;margin-bottom:12px}
+.sync h3{font-size:14px;font-weight:700;margin-bottom:6px;color:var(--blue-dk)}
+.sync p{font-size:12px;color:var(--muted);margin-bottom:11px;line-height:1.5}
+.sync-btns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ── Empty state ── */
+.empty{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty .em{font-size:42px;margin-bottom:10px}
+.empty p{font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>Portugal 2026 🇵🇹</h1>
+  <p>7 – 21 juli &nbsp;·&nbsp; 15 dagen</p>
+</div>
+
+<main class="main">
+  <section id="s-overzicht" class="sec on"><div id="ov-body"></div></section>
+  <section id="s-verblijf"  class="sec"><div id="vb-body"></div></section>
+  <section id="s-auto"      class="sec"><div id="au-body"></div></section>
+  <section id="s-taken"     class="sec">
+    <div class="card" style="padding:10px 12px;margin-bottom:12px">
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="btn bs bp" id="tf-alle"   onclick="setFilter('alle')">Alle</button>
+        <button class="btn bs bg"  id="tf-te_doen" onclick="setFilter('te_doen')">Te doen</button>
+        <button class="btn bs bg"  id="tf-klaar"   onclick="setFilter('klaar')">Klaar</button>
+      </div>
+    </div>
+    <div id="tk-body"></div>
+  </section>
+  <section id="s-programma" class="sec"><div id="pg-body"></div></section>
+</main>
+
+<nav class="bnav">
+  <button class="nb on" id="nb-overzicht" onclick="goTab('overzicht')"><span class="ic">🏠</span>Overzicht</button>
+  <button class="nb"    id="nb-verblijf"  onclick="goTab('verblijf')"><span class="ic">🏨</span>Verblijf</button>
+  <button class="nb"    id="nb-auto"      onclick="goTab('auto')"><span class="ic">🚗</span>Auto</button>
+  <button class="nb"    id="nb-taken"     onclick="goTab('taken')"><span class="ic">✅</span>Taken</button>
+  <button class="nb"    id="nb-programma" onclick="goTab('programma')"><span class="ic">🗓️</span>Programma</button>
+</nav>
+
+<button class="fab" id="fab" onclick="openAdd()">+</button>
+
+<!-- Modal -->
+<div class="mo" id="mo" onclick="closeMo(event)">
+  <div class="md">
+    <div class="mt">
+      <span id="mo-title">Toevoegen</span>
+      <button class="mx" onclick="closeMo()">✕</button>
+    </div>
+    <div id="mo-body"></div>
+  </div>
+</div>
+
+<script>
+// ─── constants ───────────────────────────────────────
+const KEY  = 'pt2026v2';
+const T0   = new Date('2026-07-07');
+const DAYS = 15;
+const WD   = ['zo','ma','di','wo','do','vr','za'];
+const MN   = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const STAT = {zoeken:['b-r','Zoeken'],gereserveerd:['b-y','Gereserveerd'],bevestigd:['b-g','Bevestigd']};
+const CATS = {reisdocumenten:'📄 Reisdocumenten',financieel:'💶 Financieel',accommodatie:'🏨 Accommodatie',activiteiten:'🎯 Activiteiten',bagage:'🧳 Bagage',overig:'📌 Overig'};
+const PRIO = {hoog:'🔴',middel:'🟡',laag:'🟢'};
+const WIE  = {ikzelf:'👨 Ikzelf',vrouw:'👩 Vrouw',samen:'👫 Samen'};
+
+// ─── state ───────────────────────────────────────────
+let S, tab='overzicht', eid=null, tf='alle';
+
+function mkDays(){
+  const p={};
+  for(let i=0;i<DAYS;i++){
+    const d=new Date(T0); d.setDate(d.getDate()+i);
+    p[d.toISOString().slice(0,10)]={locatie:'',activiteiten:'',notities:''};
+  }
+  return p;
+}
+function mkDefault(){
+  return{
+    verblijf:[],
+    auto:{bedrijf:'',ophaalLoc:'',terugLoc:'',ophaalDt:'',terugDt:'',typeAuto:'',prijs:'',aanbet:'',aanBet:false,restBet:false,reservNr:'',status:'zoeken',notities:''},
+    taken:[],
+    programma:mkDays()
+  };
+}
+function load(){
+  try{
+    const r=localStorage.getItem(KEY);
+    if(r){
+      const p=JSON.parse(r);
+      const def=mkDays();
+      p.programma={...def,...(p.programma||{})};
+      return p;
+    }
+  }catch(e){}
+  return mkDefault();
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+S=load();
+
+// ─── nav ─────────────────────────────────────────────
+function goTab(t){
+  tab=t;
+  document.querySelectorAll('.sec').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));
+  document.getElementById('s-'+t).classList.add('on');
+  document.getElementById('nb-'+t).classList.add('on');
+  document.getElementById('fab').style.display=t==='overzicht'||t==='auto'?'none':'';
+  render();
+}
+function render(){
+  if(tab==='overzicht')  renderOv();
+  if(tab==='verblijf')   renderVb();
+  if(tab==='auto')       renderAu();
+  if(tab==='taken')      renderTk();
+  if(tab==='programma')  renderPg();
+}
+
+// ─── overzicht ───────────────────────────────────────
+function renderOv(){
+  const v=S.verblijf;
+  const vTot=v.reduce((s,x)=>s+(parseFloat(x.prijs)||0),0);
+  const aTot=parseFloat(S.auto.prijs)||0;
+  const tot=vTot+aTot;
+  const open=S.taken.filter(x=>x.status!=='klaar').length;
+  const bev=v.filter(x=>x.status==='bevestigd').length;
+
+  document.getElementById('ov-body').innerHTML=`
+  <div class="sg">
+    <div class="sc"><div class="sv">${v.length}</div><div class="sl">Verblijven</div></div>
+    <div class="sc"><div class="sv">${open}</div><div class="sl">Open taken</div></div>
+    <div class="sc"><div class="sv">€${fmt(tot)}</div><div class="sl">Totaal</div></div>
+    <div class="sc"><div class="sv">${bev}/${v.length}</div><div class="sl">Bevestigd</div></div>
+  </div>
+  <div class="card">
+    <div class="ct" style="margin-bottom:10px">📅 Reisperiode</div>
+    <div class="pr"><span>Vertrek</span><strong>7 juli 2026</strong></div>
+    <div class="pr"><span>Terugkomst</span><strong>21 juli 2026</strong></div>
+    <div class="pr"><span>Duur</span><strong>15 dagen</strong></div>
+  </div>
+  ${v.length?`
+  <div class="card">
+    <div class="ct" style="margin-bottom:10px">🏨 Verblijf (€${fmt(vTot)})</div>
+    ${v.map(x=>{
+      const a=parseFloat(x.aanbet)||0;const tot=parseFloat(x.prijs)||0;const r=tot-a;
+      return`<div class="pr">
+        <span>${x.naam||'—'}</span>
+        <div style="text-align:right;font-size:11px;line-height:1.6">
+          Aanbet. <span class="${x.aanBet?'paid':'unpaid'}">${x.aanBet?'✓':'✗'} €${a}</span><br>
+          Rest <span class="${x.restBet?'paid':'unpaid'}">${x.restBet?'✓':'✗'} €${r.toFixed(0)}</span>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`:''}
+  ${S.auto.bedrijf||S.auto.prijs?`
+  <div class="card">
+    <div class="ct" style="margin-bottom:10px">🚗 Autohuur${S.auto.bedrijf?' — '+S.auto.bedrijf:''} (€${fmt(aTot)})</div>
+    ${S.auto.prijs?`<div class="pr">
+      <span>Aanbetaling €${S.auto.aanbet||0}</span>
+      <span class="${S.auto.aanBet?'paid':'unpaid'}">${S.auto.aanBet?'✓ Betaald':'✗ Nog niet'}</span>
+    </div>
+    <div class="pr">
+      <span>Restant €${((parseFloat(S.auto.prijs)||0)-(parseFloat(S.auto.aanbet)||0)).toFixed(0)}</span>
+      <span class="${S.auto.restBet?'paid':'unpaid'}">${S.auto.restBet?'✓ Betaald':'✗ Nog niet'}</span>
+    </div>`:''}
+  </div>`:''}
+  <div class="sync">
+    <h3>🔄 Synchroniseren met je vrouw</h3>
+    <p>Exporteer de planning en stuur de tekst via WhatsApp. Je vrouw importeert hem aan haar kant.</p>
+    <div class="sync-btns">
+      <button class="btn bs bp" onclick="doExport()">📤 Exporteren</button>
+      <button class="btn bs bg"  onclick="doImport()">📥 Importeren</button>
+    </div>
+  </div>`;
+}
+
+function fmt(n){return(+n).toLocaleString('nl-NL',{maximumFractionDigits:0});}
+
+// ─── verblijf ────────────────────────────────────────
+function renderVb(){
+  const v=S.verblijf;
+  if(!v.length){
+    document.getElementById('vb-body').innerHTML=`<div class="empty"><div class="em">🏨</div><p>Nog geen verblijf toegevoegd.<br>Tik op <strong>+</strong> om er een toe te voegen.</p></div>`;
+    return;
+  }
+  document.getElementById('vb-body').innerHTML=v.map(x=>{
+    const[sc,sl]=STAT[x.status]||['b-x',x.status];
+    const a=parseFloat(x.aanbet)||0,t=parseFloat(x.prijs)||0,r=t-a;
+    return`<div class="card">
+      <div class="ch">
+        <div><div class="ct">${x.naam||'—'}</div><div class="cs">${x.type==='airbnb'?'🏠 Airbnb':'🏨 Hotel'}${x.loc?' · '+x.loc:''}</div></div>
+        <div style="display:flex;gap:5px;align-items:center"><span class="b ${sc}">${sl}</span><button class="btn bi bg" onclick="openVb('${x.id}')">✏️</button></div>
+      </div>
+      ${x.checkin?`<div class="pr"><span>📅 Check-in</span><strong>${fmtDate(x.checkin)}</strong></div>`:''}
+      ${x.checkout?`<div class="pr"><span>📅 Check-out</span><strong>${fmtDate(x.checkout)}</strong></div>`:''}
+      ${t?`<div class="pr"><span>💶 Totaalprijs</span><strong>€${fmt(t)}</strong></div>`:''}
+      ${a?`<div class="pr"><span>Aanbetaling €${a}</span><span class="${x.aanBet?'paid':'unpaid'}">${x.aanBet?'✓ Betaald':'✗ Nog niet'}</span></div>`:''}
+      ${t&&a?`<div class="pr"><span>Restant €${r.toFixed(0)}</span><span class="${x.restBet?'paid':'unpaid'}">${x.restBet?'✓ Betaald':'✗ Nog niet'}</span></div>`:''}
+      ${x.ref?`<div class="pr"><span>Ref.</span><strong>${x.ref}</strong></div>`:''}
+      ${x.notities?`<div style="margin-top:8px;font-size:12px;color:var(--muted);background:#fafaf9;padding:8px;border-radius:7px;white-space:pre-wrap">${x.notities}</div>`:''}
+      ${x.link?`<a href="${x.link}" target="_blank" style="display:block;margin-top:10px;color:var(--blue);font-size:13px">🔗 Bekijk reservering</a>`:''}
+    </div>`;
+  }).join('');
+}
+
+function fmtDate(s){
+  if(!s)return'—';
+  const d=new Date(s+'T12:00:00');
+  return`${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// ─── auto ────────────────────────────────────────────
+function renderAu(){
+  const a=S.auto;
+  const[sc,sl]=STAT[a.status]||['b-x',a.status];
+  const ae=parseFloat(a.aanbet)||0,te=parseFloat(a.prijs)||0,re=te-ae;
+  document.getElementById('au-body').innerHTML=`
+  <div class="card">
+    <div class="ch">
+      <div><div class="ct">🚗 Autohuur</div>${a.bedrijf?`<div class="cs">${a.bedrijf}</div>`:''}</div>
+      <div style="display:flex;gap:5px;align-items:center"><span class="b ${sc}">${sl}</span><button class="btn bi bg" onclick="openAu()">✏️</button></div>
+    </div>
+    ${a.ophaalLoc?`<div class="pr"><span>📍 Ophalen</span><strong>${a.ophaalLoc}</strong></div>`:''}
+    ${a.terugLoc?`<div class="pr"><span>📍 Terugbrengen</span><strong>${a.terugLoc}</strong></div>`:''}
+    ${a.ophaalDt?`<div class="pr"><span>📅 Ophaaldate</span><strong>${fmtDate(a.ophaalDt)}</strong></div>`:''}
+    ${a.terugDt?`<div class="pr"><span>📅 Terugbrengdatum</span><strong>${fmtDate(a.terugDt)}</strong></div>`:''}
+    ${a.typeAuto?`<div class="pr"><span>🚙 Type</span><strong>${a.typeAuto}</strong></div>`:''}
+    ${te?`<div class="pr"><span>💶 Totaalprijs</span><strong>€${fmt(te)}</strong></div>`:''}
+    ${ae?`<div class="pr"><span>Aanbetaling €${ae}</span><span class="${a.aanBet?'paid':'unpaid'}">${a.aanBet?'✓ Betaald':'✗ Nog niet'}</span></div>`:''}
+    ${te&&ae?`<div class="pr"><span>Restant €${re.toFixed(0)}</span><span class="${a.restBet?'paid':'unpaid'}">${a.restBet?'✓ Betaald':'✗ Nog niet'}</span></div>`:''}
+    ${a.reservNr?`<div class="pr"><span>Reserveringsnr.</span><strong>${a.reservNr}</strong></div>`:''}
+    ${a.notities?`<div style="margin-top:8px;font-size:12px;color:var(--muted);background:#fafaf9;padding:8px;border-radius:7px;white-space:pre-wrap">${a.notities}</div>`:''}
+  </div>`;
+}
+
+// ─── taken ───────────────────────────────────────────
+function setFilter(f){
+  tf=f;
+  ['alle','te_doen','klaar'].forEach(k=>{
+    const b=document.getElementById('tf-'+k);
+    b.className=k===f?'btn bs bp':'btn bs bg';
+  });
+  renderTk();
+}
+function renderTk(){
+  let t=S.taken;
+  if(tf==='te_doen')t=t.filter(x=>x.status!=='klaar');
+  if(tf==='klaar')t=t.filter(x=>x.status==='klaar');
+  if(!t.length){
+    document.getElementById('tk-body').innerHTML=`<div class="empty"><div class="em">✅</div><p>Geen taken gevonden</p></div>`;
+    return;
+  }
+  document.getElementById('tk-body').innerHTML=t.map(x=>`
+  <div class="ti pl-${x.prio||'l'} ${x.status==='klaar'?'done':''}">
+    <div class="tc ${x.status==='klaar'?'done':''}" onclick="toggleT('${x.id}')">${x.status==='klaar'?'✓':''}</div>
+    <div style="flex:1;min-width:0">
+      <div class="tt">${x.taak}</div>
+      <div class="tm">${CATS[x.cat]||x.cat} · ${WIE[x.wie]||x.wie}</div>
+    </div>
+    <div style="display:flex;gap:3px;align-items:center;flex-shrink:0">
+      <span>${PRIO[x.prio]||''}</span>
+      <button class="btn bi bg" style="font-size:13px" onclick="openTk('${x.id}')">✏️</button>
+    </div>
+  </div>`).join('');
+}
+function toggleT(id){
+  const t=S.taken.find(x=>x.id===id);
+  if(t){t.status=t.status==='klaar'?'te_doen':'klaar';save();renderTk();}
+}
+
+// ─── programma ───────────────────────────────────────
+function renderPg(){
+  document.getElementById('pg-body').innerHTML=Object.entries(S.programma).map(([k,d])=>{
+    const dt=new Date(k+'T12:00:00');
+    const lbl=`${WD[dt.getDay()]} ${dt.getDate()} ${MN[dt.getMonth()]}`;
+    const hasContent=d.locatie||d.activiteiten||d.notities;
+    return`<div class="dc">
+      <div class="dh">
+        <span class="dd">${lbl}</span>
+        <button onclick="openDg('${k}')" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;padding:0">✏️</button>
+      </div>
+      <div class="db">
+        ${d.locatie?`<div class="df">📍 <strong>${d.locatie}</strong></div>`:''}
+        ${d.activiteiten?`<div class="df">🎯 ${d.activiteiten}</div>`:''}
+        ${d.notities?`<div class="df">📝 ${d.notities}</div>`:''}
+        ${!hasContent?`<div class="de">Nog niets gepland — tik ✏️ om toe te voegen</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── modal helpers ───────────────────────────────────
+function showMo(title,body){
+  document.getElementById('mo-title').textContent=title;
+  document.getElementById('mo-body').innerHTML=body;
+  document.getElementById('mo').classList.add('on');
+}
+function closeMo(e){
+  if(!e||e.target===document.getElementById('mo'))
+    document.getElementById('mo').classList.remove('on');
+}
+function openAdd(){
+  eid=null;
+  if(tab==='verblijf')openVb();
+  else if(tab==='taken')openTk();
+  else if(tab==='programma'){/* per card */}
+}
+
+// ─── verblijf modal ──────────────────────────────────
+function openVb(id){
+  eid=id||null;
+  const x=id?S.verblijf.find(v=>v.id===id):{};
+  const v=x||{};
+  showMo(id?'Verblijf bewerken':'Verblijf toevoegen',`
+  <div class="fg"><label>Naam</label><input id="vn" value="${v.naam||''}" placeholder="bijv. Hotel Marina"></div>
+  <div class="fr">
+    <div class="fg"><label>Type</label><select id="vt">
+      <option value="hotel" ${v.type==='hotel'?'selected':''}>Hotel</option>
+      <option value="airbnb" ${v.type==='airbnb'?'selected':''}>Airbnb</option>
+    </select></div>
+    <div class="fg"><label>Status</label><select id="vs">
+      <option value="zoeken" ${(v.status||'zoeken')==='zoeken'?'selected':''}>Zoeken</option>
+      <option value="gereserveerd" ${v.status==='gereserveerd'?'selected':''}>Gereserveerd</option>
+      <option value="bevestigd" ${v.status==='bevestigd'?'selected':''}>Bevestigd</option>
+    </select></div>
+  </div>
+  <div class="fg"><label>Locatie / stad</label><input id="vl" value="${v.loc||''}" placeholder="bijv. Albufeira"></div>
+  <div class="fr">
+    <div class="fg"><label>Check-in</label><input type="date" id="vci" value="${v.checkin||''}"></div>
+    <div class="fg"><label>Check-out</label><input type="date" id="vco" value="${v.checkout||''}"></div>
+  </div>
+  <div class="fr">
+    <div class="fg"><label>Totaalprijs (€)</label><input type="number" id="vp" value="${v.prijs||''}" placeholder="0"></div>
+    <div class="fg"><label>Aanbetaling (€)</label><input type="number" id="va" value="${v.aanbet||''}" placeholder="0"></div>
+  </div>
+  <div class="fg">
+    <div class="ckrow"><input type="checkbox" id="vab" ${v.aanBet?'checked':''}><label style="text-transform:none;letter-spacing:0;font-size:14px;font-weight:500">Aanbetaling betaald</label></div>
+    <div class="ckrow"><input type="checkbox" id="vrb" ${v.restBet?'checked':''}><label style="text-transform:none;letter-spacing:0;font-size:14px;font-weight:500">Restant betaald</label></div>
+  </div>
+  <div class="fg"><label>Boekingsreferentie</label><input id="vr" value="${v.ref||''}" placeholder="optioneel"></div>
+  <div class="fg"><label>Link</label><input id="vlk" value="${v.link||''}" placeholder="https://..."></div>
+  <div class="fg"><label>Notities</label><textarea id="vno">${v.notities||''}</textarea></div>
+  <div class="fa">
+    ${id?`<button class="btn bd" onclick="delVb('${id}')">Verwijderen</button>`:''}
+    <button class="btn bp" onclick="saveVb()">Opslaan</button>
+  </div>`);
+}
+function saveVb(){
+  const o={
+    id:eid||uid(),naam:g('vn'),type:g('vt'),status:g('vs'),loc:g('vl'),
+    checkin:g('vci'),checkout:g('vco'),prijs:g('vp'),aanbet:g('va'),
+    aanBet:gc('vab'),restBet:gc('vrb'),ref:g('vr'),link:g('vlk'),notities:g('vno')
+  };
+  if(eid){const i=S.verblijf.findIndex(x=>x.id===eid);S.verblijf[i]=o;}
+  else S.verblijf.push(o);
+  save();closeMo();renderVb();
+}
+function delVb(id){
+  if(!confirm('Verwijderen?'))return;
+  S.verblijf=S.verblijf.filter(x=>x.id!==id);
+  save();closeMo();renderVb();
+}
+
+// ─── auto modal ──────────────────────────────────────
+function openAu(){
+  const a=S.auto;
+  showMo('Autohuur bewerken',`
+  <div class="fg"><label>Verhuurbedrijf</label><input id="ab" value="${a.bedrijf||''}" placeholder="bijv. Europcar"></div>
+  <div class="fg"><label>Status</label><select id="as">
+    <option value="zoeken" ${(a.status||'zoeken')==='zoeken'?'selected':''}>Zoeken</option>
+    <option value="gereserveerd" ${a.status==='gereserveerd'?'selected':''}>Gereserveerd</option>
+    <option value="bevestigd" ${a.status==='bevestigd'?'selected':''}>Bevestigd</option>
+  </select></div>
+  <div class="fg"><label>Ophaallocatie</label><input id="aol" value="${a.ophaalLoc||''}" placeholder="bijv. Faro Airport"></div>
+  <div class="fg"><label>Terugbrenglocatie</label><input id="atl" value="${a.terugLoc||''}" placeholder="bijv. Faro Airport"></div>
+  <div class="fr">
+    <div class="fg"><label>Ophaaldatum</label><input type="date" id="aod" value="${a.ophaalDt||''}"></div>
+    <div class="fg"><label>Terugbrengdatum</label><input type="date" id="atd" value="${a.terugDt||''}"></div>
+  </div>
+  <div class="fg"><label>Type auto</label><input id="ata" value="${a.typeAuto||''}" placeholder="bijv. VW Golf"></div>
+  <div class="fr">
+    <div class="fg"><label>Totaalprijs (€)</label><input type="number" id="ap" value="${a.prijs||''}" placeholder="0"></div>
+    <div class="fg"><label>Aanbetaling (€)</label><input type="number" id="aa" value="${a.aanbet||''}" placeholder="0"></div>
+  </div>
+  <div class="fg">
+    <div class="ckrow"><input type="checkbox" id="aab" ${a.aanBet?'checked':''}><label style="text-transform:none;letter-spacing:0;font-size:14px;font-weight:500">Aanbetaling betaald</label></div>
+    <div class="ckrow"><input type="checkbox" id="arb" ${a.restBet?'checked':''}><label style="text-transform:none;letter-spacing:0;font-size:14px;font-weight:500">Restant betaald</label></div>
+  </div>
+  <div class="fg"><label>Reserveringsnummer</label><input id="arn" value="${a.reservNr||''}" placeholder="optioneel"></div>
+  <div class="fg"><label>Notities</label><textarea id="ano">${a.notities||''}</textarea></div>
+  <div class="fa"><button class="btn bp" onclick="saveAu()">Opslaan</button></div>`);
+}
+function saveAu(){
+  S.auto={
+    bedrijf:g('ab'),status:g('as'),ophaalLoc:g('aol'),terugLoc:g('atl'),
+    ophaalDt:g('aod'),terugDt:g('atd'),typeAuto:g('ata'),prijs:g('ap'),
+    aanbet:g('aa'),aanBet:gc('aab'),restBet:gc('arb'),reservNr:g('arn'),notities:g('ano')
+  };
+  save();closeMo();renderAu();
+}
+
+// ─── taak modal ──────────────────────────────────────
+function openTk(id){
+  eid=id||null;
+  const x=id?S.taken.find(t=>t.id===id):{};
+  const t=x||{};
+  showMo(id?'Taak bewerken':'Taak toevoegen',`
+  <div class="fg"><label>Taak</label><input id="tt" value="${t.taak||''}" placeholder="Wat moet er gedaan worden?"></div>
+  <div class="fr">
+    <div class="fg"><label>Categorie</label><select id="tc">
+      <option value="reisdocumenten" ${t.cat==='reisdocumenten'?'selected':''}>Reisdocumenten</option>
+      <option value="financieel" ${t.cat==='financieel'?'selected':''}>Financieel</option>
+      <option value="accommodatie" ${t.cat==='accommodatie'?'selected':''}>Accommodatie</option>
+      <option value="activiteiten" ${t.cat==='activiteiten'?'selected':''}>Activiteiten</option>
+      <option value="bagage" ${t.cat==='bagage'?'selected':''}>Bagage</option>
+      <option value="overig" ${t.cat==='overig'?'selected':''}>Overig</option>
+    </select></div>
+    <div class="fg"><label>Prioriteit</label><select id="tp">
+      <option value="hoog" ${t.prio==='hoog'?'selected':''}>🔴 Hoog</option>
+      <option value="middel" ${(t.prio==='middel'||!t.prio)?'selected':''}>🟡 Middel</option>
+      <option value="laag" ${t.prio==='laag'?'selected':''}>🟢 Laag</option>
+    </select></div>
+  </div>
+  <div class="fr">
+    <div class="fg"><label>Wie</label><select id="tw">
+      <option value="ikzelf" ${(t.wie==='ikzelf'||!t.wie)?'selected':''}>👨 Ikzelf</option>
+      <option value="vrouw" ${t.wie==='vrouw'?'selected':''}>👩 Vrouw</option>
+      <option value="samen" ${t.wie==='samen'?'selected':''}>👫 Samen</option>
+    </select></div>
+    <div class="fg"><label>Status</label><select id="ts">
+      <option value="te_doen" ${(t.status==='te_doen'||!t.status)?'selected':''}>Te doen</option>
+      <option value="bezig" ${t.status==='bezig'?'selected':''}>Bezig</option>
+      <option value="klaar" ${t.status==='klaar'?'selected':''}>Klaar</option>
+    </select></div>
+  </div>
+  <div class="fa">
+    ${id?`<button class="btn bd" onclick="delTk('${id}')">Verwijderen</button>`:''}
+    <button class="btn bp" onclick="saveTk()">Opslaan</button>
+  </div>`);
+}
+function saveTk(){
+  const taak=g('tt').trim();
+  if(!taak)return;
+  const o={id:eid||uid(),taak,cat:g('tc'),prio:g('tp'),wie:g('tw'),status:g('ts')};
+  if(eid){const i=S.taken.findIndex(x=>x.id===eid);S.taken[i]=o;}
+  else S.taken.push(o);
+  save();closeMo();renderTk();
+}
+function delTk(id){
+  if(!confirm('Verwijderen?'))return;
+  S.taken=S.taken.filter(x=>x.id!==id);
+  save();closeMo();renderTk();
+}
+
+// ─── dag modal ───────────────────────────────────────
+function openDg(k){
+  const d=S.programma[k]||{};
+  const dt=new Date(k+'T12:00:00');
+  const lbl=`${WD[dt.getDay()]} ${dt.getDate()} ${MN[dt.getMonth()]}`;
+  showMo(lbl,`
+  <div class="fg"><label>Locatie / stad</label><input id="dl" value="${d.locatie||''}" placeholder="bijv. Lissabon"></div>
+  <div class="fg"><label>Activiteiten</label><textarea id="da">${d.activiteiten||''}</textarea></div>
+  <div class="fg"><label>Notities</label><textarea id="dn">${d.notities||''}</textarea></div>
+  <div class="fa"><button class="btn bp" onclick="saveDg('${k}')">Opslaan</button></div>`);
+}
+function saveDg(k){
+  S.programma[k]={locatie:g('dl'),activiteiten:g('da'),notities:g('dn')};
+  save();closeMo();renderPg();
+}
+
+// ─── sync ────────────────────────────────────────────
+function doExport(){
+  const txt=JSON.stringify(S);
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(txt).then(()=>alert('✅ Gekopieerd naar klembord!\n\nStuur dit via WhatsApp naar je vrouw. Zij tikt op "Importeren" in het Overzicht en plakt de tekst.'));
+  } else {
+    prompt('Kopieer deze tekst en stuur naar je vrouw:',txt);
+  }
+}
+function doImport(){
+  const txt=prompt('Plak hier de gedeelde planning:');
+  if(!txt)return;
+  try{
+    const p=JSON.parse(txt);
+    if(p.verblijf&&p.taken){
+      const def=mkDays();
+      p.programma={...def,...(p.programma||{})};
+      S=p;save();render();
+      alert('✅ Planning geïmporteerd!');
+    } else {alert('Ongeldige data. Probeer opnieuw.');}
+  }catch(e){alert('Fout bij importeren. Is de tekst compleet?');}
+}
+
+// ─── helpers ─────────────────────────────────────────
+function g(id){return(document.getElementById(id)||{}).value||'';}
+function gc(id){return!!(document.getElementById(id)||{}).checked;}
+
+// ─── init ────────────────────────────────────────────
+goTab('overzicht');
+</script>
+</body>
+</html>
